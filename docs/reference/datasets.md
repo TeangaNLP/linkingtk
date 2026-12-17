@@ -66,6 +66,10 @@ See also the [Datasets](../datasets/index.md) page for usage examples.
 
 ::: linkingtk.datasets.ufsac
 
+## Polish WSD
+
+::: linkingtk.datasets.polish_wsd
+
 ## Hugging Face Hub republishing tooling
 
 ::: linkingtk.datasets.hub_publish

@@ -2,7 +2,7 @@
 
 Loader implementations for individual datasets (DBP15K, OpenEA, ICEWS,
 WordNet-Wikidata, AIDA-CoNLL, TAC KBP, ZESHEL, DaMuEL, LCQuAD 2.0, UFSAC,
-SemCor, ...) live in dedicated modules under this package.
+SemCor, Polish WSD, ...) live in dedicated modules under this package.
 """
 
 from linkingtk.datasets.aida_conll import AidaConllDataset
@@ -24,6 +24,7 @@ from linkingtk.datasets.openea_native import (
     EnDe15KAttrDataset,
     EnFr15KAttrDataset,
 )
+from linkingtk.datasets.polish_wsd import PolishWsdDataset
 from linkingtk.datasets.semcor import SemCorDataset
 from linkingtk.datasets.toy import ToyEADataset, ToyELDataset, ToyWSADataset, ToyWSDDataset
 from linkingtk.datasets.ufsac import UfsacDataset
@@ -71,6 +72,7 @@ __all__ = [
     "WordNetWikidataOrganismsHardDataset",
     "SemCorDataset",
     "UfsacDataset",
+    "PolishWsdDataset",
     "ZeshelDataset",
     "MsnbcDataset",
     "Ace2004Dataset",

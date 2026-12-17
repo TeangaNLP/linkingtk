@@ -85,3 +85,52 @@ lexicon (`"omw-en:1.4"` by default — OMW's English WordNet, built directly
 from WordNet 3.0) before it's returned; a mention whose sense key doesn't
 resolve is dropped entirely, the same NIL-mention convention
 [`AidaConllDataset`](../reference/datasets.md) uses for EL.
+
+## Polish WSD
+
+[`PolishWsdDataset`](../reference/datasets.md) loads the
+[Polish WSD Dataset](https://github.com/abens12/Polish-WSD-Dataset): the
+seven manually sense-annotated corpora of CLARIN-PL's
+[WSD Polish Datasets](https://huggingface.co/datasets/clarin-knext/wsd_polish_datasets)
+(Janz et al., 2022), tagged against [plWordNet](https://plwordnet.pwr.wroc.pl/)
+4.5 and split into train (Składnica, WikiGLEX, EmoGLEX, Walenty, KPWr:
+160,630 labelled words) and test (KPWr-100, Sherlock: 17,084 labelled
+words), with repeated sentences removed. It downloads the dataset's
+release zip (38MB, cached under `~/.cache/linkingtk/downloads/`) and needs
+no optional dependency.
+
+Unlike the loaders above, `dataset2` **is** a materialized `list[Entity]`:
+`wn`'s Polish lexicon (`omw-pl`) has no definitions and isn't aligned to
+plWordNet 4.5, so the release ships its own sense inventory -- every
+plWordNet 4.5 sense of every labelled lemma (60,872), with its Polish
+definition as `description=(text, "pl")` where plWordNet has one (73% of
+senses; 80% of train and 73% of test labelled words have a definition for
+their gold sense). Sense ids are the corpora's labels, e.g. `"zamek.2.n"`
+(lemma *zamek*, variant 2, noun); each mention's label is its gold
+lemma, so [`ExactMatch`](../reference/blocking.md) retrieves every sense
+of that lemma as a candidate (across parts of speech: the gold part of
+speech is in each mention's `properties["pos"]` for filtering).
+
+```python
+from linkingtk.datasets import PolishWsdDataset
+
+train, senses, train_truth = PolishWsdDataset(split="train").load()
+test, senses, test_truth = PolishWsdDataset(split="test").load()
+```
+
+Pass `corpora=[...]` (e.g. `["sherlock"]`) to load only some of the
+split's corpora.
+
+The models are another matter: GlossBERT's published checkpoint, and
+[`GlossBertLinker`](../reference/algorithms.md)'s default
+`bert-base-uncased`, are English-only. To apply GlossBERT to Polish, train
+it on the train split from a multilingual BERT (e.g.
+`model_name_or_path="bert-base-multilingual-cased"`). Gloss-overlap
+methods such as Lesk can use the Polish definitions directly.
+
+**Licences.** The data keeps its corpora's licences (Składnica: GPL-3.0;
+WikiGLEX, EmoGLEX: plWordNet licence; Walenty, KPWr, KPWr-100: CC BY-SA
+4.0; Sherlock: CC BY 4.0), and the definitions are plWordNet 4.5's, ©
+Wrocław University of Science and Technology, under the plWordNet licence,
+redistributed with CLARIN-PL's permission. The full texts are in the
+release's `LICENSES/`. Please cite Janz et al. (2022) and plWordNet.
